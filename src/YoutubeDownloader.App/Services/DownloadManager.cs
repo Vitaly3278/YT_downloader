@@ -200,7 +200,9 @@ public sealed class DownloadManager : ObservableObject, IDisposable
                 DisplayFormatting.QualityShort(request.Format, request.Quality, request.Mp3BitrateKbps),
                 request.PlaylistIndex > 0 ? request.PlaylistIndex : null,
                 now);
-            var baseName = FileNamingService.BuildBaseName(options.FilenameTemplate, context);
+            var baseName = request.Format == DownloadFormat.Mp3
+                ? FileNamingService.BuildMp3BaseName(request.Artist, request.Title, request.Channel)
+                : FileNamingService.BuildBaseName(options.FilenameTemplate, context);
             baseName = FileNamingService.EnsureUniqueBaseName(directory, baseName, extension, ReservedFor(directory));
 
             var task = new DownloadTask
@@ -212,6 +214,7 @@ public sealed class DownloadManager : ObservableObject, IDisposable
                 Url = request.Url,
                 Title = request.Title,
                 Channel = request.Channel,
+                Artist = request.Artist ?? "",
                 DurationSeconds = request.DurationSeconds,
                 ThumbnailUrl = request.ThumbnailUrl,
                 PlaylistTitle = request.PlaylistTitle,
@@ -252,7 +255,9 @@ public sealed class DownloadManager : ObservableObject, IDisposable
             ? _settings.Settings.DefaultOutputFolder
             : source.OutputDirectory;
         var extension = source.Format == DownloadFormat.Mp3 ? ".mp3" : ".mp4";
-        var baseName = string.IsNullOrWhiteSpace(source.OutputBaseName) ? "video" : source.OutputBaseName;
+        var baseName = source.Format == DownloadFormat.Mp3
+            ? FileNamingService.BuildMp3BaseName(source.Artist, source.Title, source.Channel)
+            : string.IsNullOrWhiteSpace(source.OutputBaseName) ? "video" : source.OutputBaseName;
         baseName = FileNamingService.EnsureUniqueBaseName(directory, baseName, extension, ReservedFor(directory));
 
         var task = new DownloadTask
@@ -264,6 +269,7 @@ public sealed class DownloadManager : ObservableObject, IDisposable
             Url = source.Url,
             Title = source.Title,
             Channel = source.Channel,
+            Artist = source.Artist ?? "",
             DurationSeconds = source.DurationSeconds,
             ThumbnailUrl = source.ThumbnailUrl,
             PlaylistTitle = source.PlaylistTitle,
@@ -332,6 +338,15 @@ public sealed class DownloadManager : ObservableObject, IDisposable
         }
 
         CancelAutoRetry();
+        if (task.Format == DownloadFormat.Mp3)
+        {
+            // Also migrate MP3 names created by older versions / custom templates to "Artist - Title".
+            var reserved = ReservedFor(task.OutputDirectory);
+            reserved.Remove(task.OutputBaseName);
+            var mp3Base = FileNamingService.BuildMp3BaseName(task.Artist, task.Title, task.Channel);
+            task.OutputBaseName = FileNamingService.EnsureUniqueBaseName(task.OutputDirectory, mp3Base, ".mp3", reserved);
+        }
+
         ResetForRetry(task);
         item.Batch.Notified = false;
         item.NotifyAll();
@@ -579,9 +594,12 @@ public sealed class DownloadManager : ObservableObject, IDisposable
             var newDirectory = relative.Length == 0 ? newRoot : Path.Combine(newRoot, relative);
             var extension = item.Task.Format == DownloadFormat.Mp3 ? ".mp3" : ".mp4";
             item.Task.OutputDirectory = newDirectory;
+            var baseName = item.Task.Format == DownloadFormat.Mp3
+                ? FileNamingService.BuildMp3BaseName(item.Task.Artist, item.Task.Title, item.Task.Channel)
+                : string.IsNullOrWhiteSpace(item.Task.OutputBaseName) ? "video" : item.Task.OutputBaseName;
             item.Task.OutputBaseName = FileNamingService.EnsureUniqueBaseName(
                 newDirectory,
-                string.IsNullOrWhiteSpace(item.Task.OutputBaseName) ? "video" : item.Task.OutputBaseName,
+                baseName,
                 extension,
                 ReservedFor(newDirectory));
             item.NotifyAll();

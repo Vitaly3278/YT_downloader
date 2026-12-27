@@ -261,7 +261,7 @@ public sealed class SettingsViewModel : ObservableObject
         }
     }
 
-    public string TemplateHelp => "Доступные теги: {title}, {channel}, {id}, {index}, {quality}, {date}. Расширение добавляется автоматически.";
+    public string TemplateHelp => "Доступные теги: {title}, {channel}, {id}, {index}, {quality}, {date}. Расширение добавляется автоматически. Для MP3 шаблон не используется: имя сохраняется как «Исполнитель - Название», только буквы/цифры/пробелы, до 30 символов.";
 
     public bool EmbedThumbnail
     {

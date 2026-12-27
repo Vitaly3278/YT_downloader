@@ -729,7 +729,8 @@ public sealed class NewDownloadViewModel : ObservableObject
                 item.EffectiveQuality,
                 _selectedMp3Bitrate,
                 item.PlaylistTitle,
-                item.PlaylistIndex)).ToList();
+                item.PlaylistIndex,
+                item.Metadata.Artist)).ToList();
             var options = new BatchOptions(
                 OutputFolder,
                 settings.FilenameTemplate,

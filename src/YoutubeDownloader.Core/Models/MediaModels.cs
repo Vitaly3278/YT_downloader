@@ -5,6 +5,7 @@ public sealed class VideoMetadata
     public string VideoId { get; set; } = "";
     public string Title { get; set; } = "";
     public string Channel { get; set; } = "";
+    public string Artist { get; set; } = "";
     public string Url { get; set; } = "";
     public string ThumbnailUrl { get; set; } = "";
     public double DurationSeconds { get; set; }
@@ -54,7 +55,8 @@ public sealed record DownloadRequest(
     VideoQuality Quality,
     int Mp3BitrateKbps,
     string? PlaylistTitle,
-    int PlaylistIndex);
+    int PlaylistIndex,
+    string? Artist = null);
 
 public sealed record BatchOptions(
     string OutputRoot,
@@ -74,6 +76,7 @@ public sealed class DownloadTask
     public string Url { get; set; } = "";
     public string Title { get; set; } = "";
     public string Channel { get; set; } = "";
+    public string Artist { get; set; } = "";
     public double DurationSeconds { get; set; }
     public string ThumbnailUrl { get; set; } = "";
     public string? PlaylistTitle { get; set; }
@@ -105,4 +108,3 @@ public sealed class DownloadTask
     public long? FileSizeBytes { get; set; }
     public string? FinalPath { get; set; }
 }
-

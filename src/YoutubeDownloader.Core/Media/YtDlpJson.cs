@@ -37,12 +37,14 @@ public static class YtDlpJson
 
         var title = GetString(root, "title");
         var channel = GetString(root, "channel") ?? GetString(root, "uploader") ?? GetString(root, "creator") ?? "";
+        var artist = GetString(root, "artist") ?? GetString(root, "creator") ?? "";
 
         var video = new VideoMetadata
         {
             VideoId = id,
             Title = string.IsNullOrWhiteSpace(title) ? "Без названия" : title.Trim(),
             Channel = string.IsNullOrWhiteSpace(channel) ? "Неизвестный канал" : channel.Trim(),
+            Artist = artist.Trim(),
             Url = string.IsNullOrWhiteSpace(id) ? fallbackUrl : LinkParser.BuildVideoUrl(id),
             ThumbnailUrl = ThumbnailFor(id),
             DurationSeconds = GetDouble(root, "duration") ?? 0,
@@ -112,6 +114,7 @@ public static class YtDlpJson
             var unavailable = IsUnavailableMarker(entryTitle) ||
                               string.Equals(GetString(entry, "availability"), "private", StringComparison.OrdinalIgnoreCase);
             var channel = GetString(entry, "channel") ?? GetString(entry, "uploader") ?? playlist.Channel;
+            var entryArtist = GetString(entry, "artist") ?? GetString(entry, "creator") ?? "";
             var video = new VideoMetadata
             {
                 VideoId = id,
@@ -119,6 +122,7 @@ public static class YtDlpJson
                     ? "Недоступное видео"
                     : string.IsNullOrWhiteSpace(entryTitle) ? $"Видео {index}" : entryTitle,
                 Channel = string.IsNullOrWhiteSpace(channel) ? "Неизвестный канал" : channel.Trim(),
+                Artist = entryArtist.Trim(),
                 Url = LinkParser.BuildVideoUrl(id),
                 ThumbnailUrl = ThumbnailFor(id),
                 DurationSeconds = GetDouble(entry, "duration") ?? 0,

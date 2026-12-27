@@ -78,6 +78,26 @@ public static class FileNamingTests
             var next = FileNamingService.EnsureUniqueBaseName(dir, "Video", ".mp4", reserved);
             Assert.Equal("Video (3)", next);
             Assert.Equal("Other", FileNamingService.EnsureUniqueBaseName(dir, "Other", ".mp4", reserved));
+
+            // MP3 base names are capped at 30 characters, including the collision suffix.
+            var mp3Reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var longMp3 = new string('я', 40);
+            var firstMp3 = FileNamingService.EnsureUniqueBaseName(dir, longMp3, ".mp3", mp3Reserved);
+            var secondMp3 = FileNamingService.EnsureUniqueBaseName(dir, longMp3, ".mp3", mp3Reserved);
+            Assert.Equal(30, firstMp3.Length);
+            Assert.Equal(30, secondMp3.Length);
+            Assert.NotEqual(firstMp3, secondMp3);
+            Assert.True(secondMp3.EndsWith(" 1"));
+
+            // MP3 naming: "Artist - Title", only readable text, no emoji/punctuation, max 30 chars.
+            Assert.Equal("Nirvana - Smells", FileNamingService.BuildMp3BaseName("Nirvana", "Smells 🎸"));
+            var splitTitle = FileNamingService.BuildMp3BaseName(null, "🎵 Наутилус Помпилиус - Крылья (dermx Remix) 2026 ✨", "de mus.");
+            Assert.Equal("Наутилус Помпилиус - Крылья", splitTitle);
+            Assert.False(splitTitle.Contains("🎵"));
+            Assert.False(splitTitle.Contains('('));
+            Assert.True(FileNamingService.BuildMp3BaseName("Очень длинное название группы", "Очень длинное название песни").Length <= 30);
+            Assert.Contains(" - ", FileNamingService.BuildMp3BaseName("Очень длинное название группы", "Очень длинное название песни"));
+            Assert.Equal("Artist - Трек", FileNamingService.BuildMp3BaseName("Artist🎤", "🔥🎵"));
         }
         finally
         {
@@ -93,4 +113,3 @@ public static class FileNamingTests
         Assert.Contains("%", name);
     }
 }
-
