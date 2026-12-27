@@ -1,0 +1,384 @@
+<UserControl x:Class="YoutubeDownloader.App.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="32,24,32,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Настройки" Style="{StaticResource H1}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"
+                       Text="Всё сохраняется автоматически. Параметры по умолчанию подставляются при добавлении новых ссылок."/>
+        </StackPanel>
+
+        <ScrollViewer x:Name="SettingsScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,18">
+            <StackPanel>
+                <!-- Appearance -->
+                <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Оформление" Style="{StaticResource H2}"/>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="Wrap"
+                                   Text="Тема меняется сразу. «Как в системе» следует настройке Windows при запуске приложения."/>
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,24,0">
+                                <TextBlock Text="ТЕМА" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="230"
+                                          ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,4">
+                                <TextBlock Text="{Binding VersionText}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text="Автор: Виталий Осипов · ver1.1 · данные не покидают ваш компьютер" FontSize="11.5"
+                                           Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Defaults -->
+                <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Скачивание по умолчанию" Style="{StaticResource H2}"/>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="Wrap"
+                                   Text="Формат, качество и число одновременных загрузок. На странице новой загрузки их можно изменить для конкретного пакета."/>
+                        <WrapPanel>
+                            <StackPanel Margin="0,0,18,10">
+                                <TextBlock Text="ФОРМАТ" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="180"
+                                          ItemsSource="{Binding DefaultFormatOptions}" SelectedItem="{Binding SelectedDefaultFormat, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,18,10">
+                                <TextBlock Text="КАЧЕСТВО MP4" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="190"
+                                          ItemsSource="{Binding DefaultMp4Options}" SelectedItem="{Binding SelectedDefaultMp4, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,18,10">
+                                <TextBlock Text="БИТРЕЙТ MP3" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="150"
+                                          ItemsSource="{Binding DefaultMp3Options}" SelectedItem="{Binding SelectedDefaultMp3, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,18,10">
+                                <TextBlock Text="ОДНОВРЕМЕННЫХ ЗАГРУЗОК" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="200"
+                                          ItemsSource="{Binding ConcurrencyOptions}" SelectedItem="{Binding SelectedConcurrency, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Margin="0,0,0,10">
+                                <TextBlock Text="КОДЕК ДЛЯ MP4" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="282"
+                                          ItemsSource="{Binding CodecOptions}" SelectedItem="{Binding SelectedCodec, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </WrapPanel>
+                        <TextBlock Text="ПАПКА СОХРАНЕНИЯ ПО УМОЛЧАНИЮ" Style="{StaticResource FieldLabel}" Margin="0,4,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="9" Height="38" Padding="11,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE8DA;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding DefaultFolder}" Margin="8,0,0,0" FontSize="13"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding DefaultFolder}"/>
+                                </StackPanel>
+                            </Border>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Изменить папку…"
+                                    Command="{Binding BrowseDefaultFolderCommand}" Margin="8,0,0,0" MinHeight="36" Padding="14,7"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- File name and embedded content -->
+                <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Имя файла и содержимое" Style="{StaticResource H2}"/>
+                        <TextBlock Text="ШАБЛОН ИМЕНИ ФАЙЛА" Style="{StaticResource FieldLabel}" Margin="0,12,0,6"/>
+                        <TextBox Style="{StaticResource InputTextBox}" FontFamily="{StaticResource MonoFont}" FontSize="13"
+                                 Text="{Binding FilenameTemplate, UpdateSourceTrigger=LostFocus}"/>
+                        <TextBlock Text="{Binding TemplateHelp}" Style="{StaticResource Caption}" Margin="0,7,0,0" TextWrapping="Wrap"/>
+                        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="10" Padding="12,8" Margin="0,9,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Пример:" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding FilenamePreview}" FontSize="12.5" Margin="6,0,0,0"
+                                           Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <WrapPanel>
+                            <CheckBox Style="{StaticResource AppCheckBox}" IsChecked="{Binding EmbedThumbnail}"
+                                      Content="Встраивать обложку" Margin="0,0,22,2"/>
+                            <CheckBox Style="{StaticResource AppCheckBox}" IsChecked="{Binding EmbedMetadata}"
+                                      Content="Встраивать метаданные" Margin="0,0,22,2"/>
+                            <CheckBox Style="{StaticResource AppCheckBox}" IsChecked="{Binding PlaylistSubfolder}"
+                                      Content="Сохранять каждый плейлист в отдельную папку"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Behaviour -->
+                <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Уведомления и поведение" Style="{StaticResource H2}"/>
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Уведомления о завершении пакета" FontSize="13.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="Системное уведомление и сообщение в трее, когда все ролики пакета обработаны."
+                                           Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NotificationsEnabled}"
+                                          VerticalAlignment="Center" ToolTip="Уведомления о завершении"/>
+                        </Grid>
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Сворачивать в трей при закрытии" FontSize="13.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="Если загрузок нет, окно скроется в трей. При активных загрузках приложение спросит, что сделать. Значок в трее доступен всегда."
+                                           Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MinimizeToTray}"
+                                          VerticalAlignment="Center" ToolTip="Сворачивать окно в системный трей"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Anti-block auto-pause -->
+                <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Защита от блокировок YouTube" Style="{StaticResource H2}"/>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="Wrap"
+                                   Text="Автопауза делает перерыв после выбранного числа успешно завершённых загрузок, чтобы снизить риск ответа «слишком много запросов» или проверки «вы не робот». Уже идущие загрузки завершаются, новые ждут окончания паузы."/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                <TextBlock Text="Автоматическая пауза после нескольких загрузок" FontSize="13.5" FontWeight="SemiBold"/>
+                                <TextBlock Text="Например, после каждых 2 или 3 скачанных видео. Пауза снимается сама; её можно пропустить в очереди кнопкой «Продолжить сейчас»."
+                                           Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <ToggleButton Grid.Column="1" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoPauseEnabled}"
+                                          VerticalAlignment="Center" ToolTip="Включить автопаузу очереди"/>
+                        </Grid>
+                        <WrapPanel Margin="0,12,0,0" IsEnabled="{Binding AutoPauseEnabled}">
+                            <StackPanel Margin="0,0,18,0">
+                                <TextBlock Text="ПОСЛЕ СКОЛЬКИХ ЗАГРУЗОК" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="180"
+                                          ItemsSource="{Binding AutoPauseEveryOptions}" SelectedItem="{Binding SelectedAutoPauseEvery, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="ДЛИТЕЛЬНОСТЬ ПАУЗЫ" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox Style="{StaticResource AppComboBox}" Width="180"
+                                          ItemsSource="{Binding AutoPauseSecondsOptions}" SelectedItem="{Binding SelectedAutoPauseSeconds, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tools -->
+                <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Инструменты" Style="{StaticResource H2}"/>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                           Text="Для загрузки нужны yt-dlp и ffmpeg. Приложение может скачать и обновить их автоматически. yt-dlp стоит обновлять, если YouTube изменил защиту."/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="10,0,0,0">
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding RefreshToolsCommand}" ToolTip="Проверить наличие и версии">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBlock Text="Проверить" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding UseAutoToolsCommand}" ToolTip="Искать инструменты в папке приложения и PATH"
+                                        Content="Автоопределение" Margin="2,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- yt-dlp row -->
+                        <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="14,11" Margin="0,12,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" FontFamily="{StaticResource IconFont}" FontSize="17" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="&#xE73E;"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding YtDlpOk}" Value="False">
+                                                    <Setter Property="Text" Value="&#xE783;"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="yt-dlp" Style="{StaticResource H3}"/>
+                                        <TextBlock Text="{Binding YtDlpStatus}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="270"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding YtDlpLocation}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                                               Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding YtDlpLocation}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource SoftAccentButton}" Command="{Binding InstallYtDlpCommand}"
+                                            Content="Установить / обновить" Padding="11,6" MinHeight="30" FontSize="12"/>
+                                    <Button Style="{StaticResource GhostButton}" Command="{Binding BrowseYtDlpCommand}"
+                                            Content="Указать путь…" Padding="8,6" MinHeight="30" FontSize="12" Margin="2,0,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- ffmpeg row -->
+                        <Border Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="14,11" Margin="0,8,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" FontFamily="{StaticResource IconFont}" FontSize="17" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="&#xE73E;"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding FfmpegOk}" Value="False">
+                                                    <Setter Property="Text" Value="&#xE783;"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <StackPanel Grid.Column="1" Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="ffmpeg" Style="{StaticResource H3}"/>
+                                        <TextBlock Text="{Binding FfmpegStatus}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="260"/>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding FfmpegLocation}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}"
+                                               Margin="0,3,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding FfmpegLocation}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource SoftAccentButton}" Command="{Binding InstallFfmpegCommand}"
+                                            Content="Установить / обновить" Padding="11,6" MinHeight="30" FontSize="12"/>
+                                    <Button Style="{StaticResource GhostButton}" Command="{Binding BrowseFfmpegCommand}"
+                                            Content="Указать путь…" Padding="8,6" MinHeight="30" FontSize="12" Margin="2,0,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <ProgressBar Style="{StaticResource AppProgressBar}" IsIndeterminate="True" Height="5" Margin="0,12,0,0"
+                                     Visibility="{Binding ToolsBusy, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding ToolsProgress}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding HasToolsProgress, Converter={StaticResource BoolToVis}}"/>
+                        <TextBlock Text="{Binding ToolsMessage}" FontSize="12.5" Margin="0,10,0,0" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ToolsMessageIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- Advanced -->
+                <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Дополнительно" Style="{StaticResource H2}"/>
+
+                        <TextBlock Text="COOKIES ДЛЯ ДОСТУПА К ЗАКРЫТОМУ КОНТЕНТУ" Style="{StaticResource FieldLabel}" Margin="0,14,0,4"/>
+                        <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                   Text="Файл в формате Netscape. Нужен для видео с возрастным ограничением, приватных роликов из вашего аккаунта или при запросе «подтвердите, что вы не робот». Файл не покидает ваш компьютер и передаётся только yt-dlp."/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Background="{DynamicResource InputBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1" CornerRadius="9" Height="38" Padding="11,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding CookiesDisplay}" Margin="8,0,0,0" FontSize="13"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center" ToolTip="{Binding CookiesDisplay}"/>
+                                </StackPanel>
+                            </Border>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Выбрать файл…"
+                                    Command="{Binding BrowseCookiesCommand}" Margin="8,0,0,0" MinHeight="36" Padding="14,7"/>
+                            <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="Очистить"
+                                    Command="{Binding ClearCookiesCommand}" Margin="4,0,0,0"
+                                    Visibility="{Binding HasCookies, Converter={StaticResource BoolToVis}}"/>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,14,0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                <TextBlock Text="Журнал приложения" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap"
+                                           Text="Технические подробности ошибок без cookies. Пригодится, если загрузка не удалась."/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource GhostButton}" Command="{Binding OpenLogsCommand}"
+                                    Content="Открыть журнал" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,14,0">
+                                <TextBlock Text="Сброс настроек" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap"
+                                           Text="Вернуть папку, формат, оформление и остальные параметры к значениям по умолчанию. История и файлы не удаляются."/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource DangerButton}" Command="{Binding ResetSettingsCommand}"
+                                    Content="Сбросить…" VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="4,2,4,0" LineHeight="18"
+                           Text="Скачивайте только тот контент, на который у вас есть право. Приложение не обходит платные подписки, DRM и региональные ограничения. YouTube периодически меняет защиту — если загрузки перестали работать, обновите yt-dlp."/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

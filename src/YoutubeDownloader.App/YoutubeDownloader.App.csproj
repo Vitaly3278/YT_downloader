@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>YoutubeDownloader.App</RootNamespace>
+    <AssemblyName>YouTubeDownloader</AssemblyName>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+    <Authors>Виталий Осипов</Authors>
+    <Copyright>© Виталий Осипов, 2026</Copyright>
+    <Product>YouTube Downloader</Product>
+    <Company>Виталий Осипов</Company>
+    <Description>Загрузка видео и музыки с YouTube: MP3, MP4, плейлисты и очередь загрузок.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\YoutubeDownloader.Core\YoutubeDownloader.Core.csproj" />
+    <ProjectReference Include="..\YoutubeDownloader.Infrastructure\YoutubeDownloader.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,119 @@
+<Window x:Class="YoutubeDownloader.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="YouTube Downloader"
+        Width="1280" Height="830" MinWidth="1020" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="{StaticResource UiTextFont}"
+        Icon="Assets/app.ico"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.TaskbarItemInfo>
+        <shell:TaskbarItemInfo ProgressState="{Binding TaskbarProgressState}"
+                               ProgressValue="{Binding TaskbarProgressValue}"/>
+    </Window.TaskbarItemInfo>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="238"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Grid Margin="14,24,14,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="8,0,0,28">
+                    <Border Width="42" Height="42" CornerRadius="13" Background="{StaticResource BrandGradient}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="14" ShadowDepth="4" Opacity="0.3" Color="#5456D9"/>
+                        </Border.Effect>
+                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="19"
+                                   Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="YouTube" FontSize="14.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Downloader" FontSize="11.5" Margin="0,1,0,0"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Row="1">
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="MainNav"
+                                 Tag="&#xE710;" Content="Новая загрузка"
+                                 IsChecked="{Binding IsNewSelected, Mode=TwoWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="new"/>
+                    <Grid>
+                        <RadioButton Style="{StaticResource NavButton}" GroupName="MainNav"
+                                     Tag="&#xE896;" Content="Загрузки"
+                                     IsChecked="{Binding IsQueueSelected, Mode=TwoWay}"
+                                     Command="{Binding NavigateCommand}" CommandParameter="queue"/>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0"
+                                Background="{DynamicResource AccentSoftStrongBrush}" CornerRadius="9" Padding="7,2"
+                                IsHitTestVisible="False"
+                                Visibility="{Binding HasActiveCount, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding ActiveCountText}" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                        </Border>
+                    </Grid>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="MainNav"
+                                 Tag="&#xE81C;" Content="История"
+                                 IsChecked="{Binding IsHistorySelected, Mode=TwoWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="history"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="MainNav"
+                                 Tag="&#xE768;" Content="Музыка"
+                                 IsChecked="{Binding IsMusicSelected, Mode=TwoWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="music"/>
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="MainNav"
+                                 Tag="&#xE713;" Content="Настройки"
+                                 IsChecked="{Binding IsSettingsSelected, Mode=TwoWay}"
+                                 Command="{Binding NavigateCommand}" CommandParameter="settings"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2">
+                    <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="12" Padding="13,11" Margin="0,0,0,10">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE82F;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="СОВЕТ" FontSize="10.5" FontWeight="SemiBold" Margin="7,0,0,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="Вставьте сразу несколько ссылок — приложение разберёт их и покажет общий список."
+                                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap" LineHeight="17" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding VersionText}" FontSize="11.5" Margin="6,0,0,0"
+                               Foreground="{DynamicResource TextTertiaryBrush}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Pages and toast -->
+        <Grid Grid.Column="1">
+            <ContentControl Content="{Binding CurrentPage}" Focusable="False" IsTabStop="False"/>
+            <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,28,22"
+                    Background="{DynamicResource TextPrimaryBrush}" CornerRadius="12" Padding="16,12" MaxWidth="480"
+                    Visibility="{Binding ToastVisible, Converter={StaticResource BoolToVis}}" IsHitTestVisible="False">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="22" ShadowDepth="5" Opacity="0.28" Color="Black"/>
+                </Border.Effect>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE73E;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                               Foreground="{DynamicResource AppBackgroundBrush}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ToastText}" Foreground="{DynamicResource AppBackgroundBrush}"
+                               FontSize="13" Margin="10,0,0,0" TextWrapping="Wrap" MaxWidth="410" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

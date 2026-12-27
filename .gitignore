@@ -1,0 +1,12 @@
+.tools/
+.appdata/
+.testdata/
+bin/
+obj/
+*.user
+*.suo
+.vs/
+artifacts/
+*.log
+*.zip
+*.sha256

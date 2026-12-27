@@ -1,0 +1,36 @@
+<Application x:Class="YoutubeDownloader.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:YoutubeDownloader.App.ViewModels"
+             xmlns:views="clr-namespace:YoutubeDownloader.App.Views"
+             xmlns:conv="clr-namespace:YoutubeDownloader.App.Converters"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Colors.Light.xaml"/>
+                <ResourceDictionary Source="Themes/Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+            <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
+            <conv:TextToVisibilityConverter x:Key="TextToVis"/>
+            <conv:EmptyTextToVisibilityConverter x:Key="EmptyTextToVis"/>
+
+            <DataTemplate DataType="{x:Type vm:NewDownloadViewModel}">
+                <views:NewDownloadPage/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:QueueViewModel}">
+                <views:QueuePage/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+                <views:HistoryPage/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsPage/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:MusicViewModel}">
+                <views:MusicPage/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

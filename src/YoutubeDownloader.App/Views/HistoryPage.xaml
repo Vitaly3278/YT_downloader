@@ -1,0 +1,209 @@
+<UserControl x:Class="YoutubeDownloader.App.Views.HistoryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:YoutubeDownloader.App.ViewModels"
+             Foreground="{DynamicResource TextPrimaryBrush}">
+    <Grid Margin="32,24,32,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="История" Style="{StaticResource H1}"/>
+            <TextBlock Style="{StaticResource PageSubtitle}" Margin="0,4,0,0"
+                       Text="Все завершённые, отменённые и неудавшиеся загрузки. Записи можно повторить, а файлы — открыть или показать в папке."/>
+        </StackPanel>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="1" Margin="0,0,0,8" Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Grid Grid.Column="0" Width="270" VerticalAlignment="Center">
+                <TextBox Style="{StaticResource InputTextBox}" Height="38" Padding="31,8,10,8" FontSize="13"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center"/>
+                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                           Foreground="{DynamicResource TextTertiaryBrush}" Margin="11,0,0,0"
+                           VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                <TextBlock Text="Поиск по названию или каналу…" FontSize="13" Foreground="{DynamicResource TextTertiaryBrush}"
+                           Margin="33,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                           Visibility="{Binding SearchText, Converter={StaticResource EmptyTextToVis}}"/>
+            </Grid>
+            <ComboBox Grid.Column="1" Style="{StaticResource AppComboBox}" Width="168" Margin="10,0,0,0"
+                      ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter, Mode=TwoWay}"/>
+            <TextBlock Grid.Column="2" Text="{Binding SummaryText}" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                       Margin="14,0,10,0" TextTrimming="CharacterEllipsis"/>
+            <Button Grid.Column="3" Style="{StaticResource GhostButton}" Command="{Binding ClearHistoryCommand}"
+                    ToolTip="Удалить записи из истории. Скачанные файлы останутся на диске.">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE74D;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                    <TextBlock Text="Очистить историю" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="Записи в истории не удаляют файлы с диска" Style="{StaticResource Caption}"
+                   Margin="2,0,0,10" Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}"/>
+
+        <Grid Grid.Row="3">
+            <ListBox Style="{StaticResource PlainListBox}" ItemsSource="{Binding ItemsView}"
+                     Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:HistoryItemViewModel}">
+                        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" CornerRadius="14" Padding="14,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="12" Margin="0,0,13,0" VerticalAlignment="Center">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource Mp4SoftBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMp3}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Mp3SoftBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource IconFont}" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Mp4Brush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsMp3}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Mp3Brush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding Title}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <TextBlock Text="{Binding Channel}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="230"/>
+                                        <TextBlock Text="·" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="6,0"/>
+                                        <TextBlock Text="{Binding FinishedAtText}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        <TextBlock Text="·" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="6,0"/>
+                                        <TextBlock Text="{Binding BadgeText}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <TextBlock Text="{Binding StatusGlyph}" FontFamily="{StaticResource IconFont}" FontSize="12.5" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding DetailsText}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                   TextWrapping="Wrap" MaxWidth="360"
+                                                   Visibility="{Binding HasDetails, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource SoftAccentButton}" Command="{Binding RetryCommand}"
+                                            Padding="10,6" MinHeight="30" ToolTip="Скачать этот ролик ещё раз">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Повторить" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE8A5;" Command="{Binding OpenFileCommand}"
+                                            ToolTip="Открыть файл" Margin="4,0,0,0"
+                                            Visibility="{Binding CanOpenFile, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE838;" Command="{Binding OpenFolderCommand}"
+                                            ToolTip="Показать в папке"
+                                            Visibility="{Binding CanOpenFolder, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource IconButton}" Content="&#xE74D;" Command="{Binding RemoveCommand}"
+                                            ToolTip="Удалить запись из истории"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+
+            <!-- Empty history -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,30"
+                        Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                <Grid Width="96" Height="96" HorizontalAlignment="Center">
+                    <Ellipse Fill="{DynamicResource AccentSoftBrush}"/>
+                    <Ellipse Width="70" Height="70" Fill="{DynamicResource SurfaceBrush}"/>
+                    <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="28"
+                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+                <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource H2}" HorizontalAlignment="Center" Margin="0,18,0,0"/>
+                <TextBlock Text="{Binding EmptySubtitle}" Style="{StaticResource PageSubtitle}" TextAlignment="Center"
+                           MaxWidth="490" Margin="0,8,0,0"/>
+                <Button Style="{StaticResource PrimaryButton}" Margin="0,18,0,0" HorizontalAlignment="Center" Padding="20,10"
+                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                        CommandParameter="new">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Добавить ссылки" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Filtered empty -->
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,30"
+                        Visibility="{Binding IsFilteredEmpty, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="34"
+                           Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource H2}" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                <TextBlock Text="{Binding EmptySubtitle}" Style="{StaticResource PageSubtitle}" TextAlignment="Center"
+                           MaxWidth="480" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
